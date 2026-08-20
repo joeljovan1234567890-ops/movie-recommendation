@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>{{title}} - The Movie Cinema</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body id="content">
+
+  {% if title|length %}
+
+  <!-- Movie Header & Details -->
+  <div class="container my-5">
+    <div class="movie-details-hero p-4 p-md-5">
+      <div class="row align-items-center">
+        <div class="col-md-4 text-center mb-4 mb-md-0">
+          <img class="movie-poster-img img-fluid shadow-lg" src="{{poster}}" alt="{{title}} poster">
+        </div>
+        <div class="col-md-8 text-white">
+          <h1 class="movie-main-title mb-3">{{title}}</h1>
+          <p class="movie-overview mb-4">{{overview}}</p>
+          
+          <div class="d-flex flex-wrap gap-2 badge-container">
+            <span class="badge-pill bg-rating"><i class="fa fa-star"></i> {{vote_average}}/10 ({{vote_count}})</span>
+            <span class="badge-pill bg-info-pill"><i class="fa fa-film"></i> {{genres}}</span>
+            <span class="badge-pill bg-info-pill"><i class="fa fa-calendar"></i> {{release_date}}</span>
+            <span class="badge-pill bg-info-pill"><i class="fa fa-clock-o"></i> {{runtime}}</span>
+            <span class="badge-pill bg-info-pill"><i class="fa fa-info-circle"></i> {{status}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cast Modals -->
+  {% for name, details in cast_details.items() if not cast_details.hidden %}
+  <div class="modal fade" id="{{details[0]}}" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h5 class="modal-title font-weight-bold">{{name}}</h5>
+          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body d-flex flex-column flex-md-row gap-4 align-items-center align-items-md-start">
+          <img class="profile-pic rounded shadow" src="{{details[1]}}" alt="{{name}} profile" style="width: 200px; height: 300px; object-fit: cover;" />
+          <div>
+            <p><strong>Birthday:</strong> {{details[2]}}</p>
+            <p><strong>Place of Birth:</strong> {{details[3]}}</p>
+            <p><strong>Biography:</strong></p>
+            <p class="text-muted bio-text">{{details[4]}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Top Cast Section -->
+  <div class="container my-5">
+    {% if casts|length > 1 %}
+      <div class="section-heading text-center mb-4">
+        <h2>Top Cast</h2>
+        <p class="text-muted">Click on any cast member to view details</p>
+      </div>
+
+      <div class="row justify-content-center">
+        {% for name, details in casts.items() if not casts.hidden %}
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+            <div class="card cast-card h-100 text-center" data-toggle="modal" data-target="#{{details[0]}}">
+              <img class="card-img-top cast-img" id="{{details[0]}}" alt="{{name}}" src="{{details[2]}}">
+              <div class="card-body p-2">
+                <h6 class="cast-name mb-1">{{name|upper}}</h6>
+                <p class="cast-character mb-0">AS {{details[1]|upper}}</p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Reviews Section -->
+    <div class="my-5">
+      {% if reviews %}
+        <div class="section-heading text-center mb-4">
+          <h2>User Reviews & Sentiments</h2>
+        </div>
+        <div class="row justify-content-center">
+          <div class="col-lg-10">
+            <div class="review-list">
+              {% for review, status in reviews.items() if not reviews.hidden %}
+                <div class="review-card d-flex justify-content-between align-items-center mb-3 p-3">
+                  <p class="mb-0 review-text">{{review}}</p>
+                  <span class="sentiment-tag {{ 'sentiment-pos' if status == 'Positive' else 'sentiment-neg' }} ml-3">
+                    {{status}} {{ '😊' if status == 'Positive' else '😟' }}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="text-center text-muted my-4">
+          <h4>No user reviews available for this movie yet.</h4>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recommendations Section -->
+    {% if movie_cards|length > 1 %}
+      <div class="section-heading text-center my-5">
+        <h2>Recommended Movies</h2>
+        <p class="text-muted">Click any poster to explore</p>
+      </div>
+
+      <div class="row justify-content-center">
+        {% for poster, details in movie_cards.items() if not movie_cards.hidden %}
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+            <div class="card movie-recommend-card h-100" onclick="recommendcard({{details[4]}})">
+              <div class="poster-wrapper">
+                <img class="card-img-top" alt="{{details[0]}}" src="{{poster}}">
+                <span class="card-rating-badge"><i class="fa fa-star"></i> {{details[2]}}</span>
+                <span class="card-year-badge">{{details[3]}}</span>
+              </div>
+              <div class="card-body p-2 text-center">
+                <h6 class="recommend-title mb-0">{{details[0]|upper}}</h6>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+
+  {% else %}
+  <!-- Multiple Matches Fallback -->
+  {% if movie_cards|length > 1 %}
+    <div class="container my-5"> 
+      <div class="section-heading text-center mb-4">
+        <h2>Multiple Matches Found</h2>
+      </div>
+
+      <div class="row justify-content-center">
+        {% for poster, details in movie_cards.items() if not movie_cards.hidden %}
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+            <div class="card movie-recommend-card h-100" onclick="recommendcard({{details[4]}})">
+              <div class="poster-wrapper">
+                <img class="card-img-top" alt="{{details[0]}}" src="{{poster}}">
+                <span class="card-rating-badge"><i class="fa fa-star"></i> {{details[2]}}</span>
+              </div>
+              <div class="card-body p-2 text-center">
+                <h6 class="recommend-title mb-0">{{details[0]|upper}}</h6>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  {% endif %}
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script type="text/javascript" src="{{url_for('static', filename='recommend.js')}}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+</body>
+</html>

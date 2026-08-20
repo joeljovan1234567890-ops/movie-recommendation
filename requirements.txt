@@ -1,0 +1,9 @@
+flask
+werkzeug
+requests
+urllib3
+pandas
+numpy
+beautifulsoup4
+scikit-learn
+lxml

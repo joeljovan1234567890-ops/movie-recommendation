@@ -1,0 +1,746 @@
+/* =========================================================
+   MOVIE RECOMMENDATION SYSTEM — DESIGN SYSTEM
+   A restrained, production-grade cinema UI.
+   Display/body: Sora + Inter. Mono: JetBrains Mono (numerals only).
+   No neon, no glow — flat color, quiet elevation, real hierarchy.
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+:root {
+  /* Surfaces */
+  --bg:            #0b0b0d;
+  --surface-1:     rgba(255, 255, 255, 0.035);
+  --surface-2:     rgba(255, 255, 255, 0.06);
+  --panel:         rgba(17, 17, 20, 0.86);
+  --border:        rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Accent — refined crimson, used deliberately, not everywhere */
+  --accent:        #c8323a;
+  --accent-hover:  #db3d46;
+  --accent-soft:   rgba(200, 50, 58, 0.14);
+  --accent-border: rgba(200, 50, 58, 0.4);
+  --on-accent:     #ffffff;
+
+  /* Text */
+  --text-1: #f5f5f7;
+  --text-2: #a3a3ab;
+  --text-3: #6b6b73;
+
+  /* Semantic */
+  --positive:      #4caf7d;
+  --positive-soft: rgba(76, 175, 125, 0.14);
+  --negative:      #e0954f;
+  --negative-soft: rgba(224, 149, 79, 0.14);
+
+  /* Elevation — neutral shadows only, no color glow */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+
+  /* Radius scale */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  --font-display: 'Sora', 'Inter', -apple-system, sans-serif;
+  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+/* =========================================================
+   1. BASE
+   ========================================================= */
+* { box-sizing: border-box; }
+
+html, body {
+  background-color: var(--bg) !important;
+  background-image:
+    linear-gradient(to bottom, rgba(11, 11, 13, 0.94), rgba(11, 11, 13, 0.98)),
+    url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1920&q=80') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.5;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#content { background: transparent !important; min-height: 100vh; }
+.body-content { position: relative; min-height: 100%; }
+
+::selection { background: var(--accent); color: #fff; }
+
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: rgba(11, 11, 13, 0.9); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+#dynamic-backdrop {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(50px) brightness(0.2) saturate(1.05);
+  transform: scale(1.12);
+  z-index: -1;
+  transition: background-image 0.6s ease;
+}
+
+/* =========================================================
+   2. TYPOGRAPHY — no shadow, no glow, clear hierarchy
+   ========================================================= */
+h1, .app-title {
+  font-family: var(--font-display);
+  color: var(--text-1) !important;
+  font-weight: 700 !important;
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-top: 56px;
+  margin-bottom: 28px;
+  text-align: center;
+  text-shadow: none !important;
+}
+.app-title { cursor: pointer; }
+
+#details h2, #details h1, #details p, #name, h6 {
+  color: var(--text-1) !important;
+  text-shadow: none;
+  font-weight: 500;
+}
+#name { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; padding: 4px; }
+h6 { margin-bottom: 20px; color: var(--text-2); font-weight: 400; }
+
+.section-heading { margin-bottom: 6px; }
+.section-heading h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  text-shadow: none;
+}
+.section-heading p.text-muted { color: var(--text-3) !important; font-size: 0.9rem; }
+
+/* =========================================================
+   3. SEARCH CARD
+   ========================================================= */
+.main-wrapper { max-width: 700px; margin: 0 auto; padding: 40px 20px 120px 20px; }
+
+.search-card-glass {
+  background: var(--panel) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-lg);
+  padding: 32px;
+}
+
+.search-container { position: relative; z-index: 5; }
+.search-box-wrapper { position: relative; }
+
+/* Kill the library's own default styling (its background-image is a
+   magnifier.svg served from a relative path that 404s — that broken-image
+   glyph is what was rendering as a stray icon in the field). */
+#autoComplete_wrapper {
+  position: relative;
+  display: block !important;
+  width: 100% !important;
+}
+
+.movie, #autoComplete {
+  height: 46px !important;
+  width: 100% !important;
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-1) !important;
+  border-radius: var(--r-md) !important;
+  padding: 0 44px 0 18px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  caret-color: var(--accent);
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#autoComplete::placeholder {
+  color: #8e8e97 !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+#autoComplete::selection { color: #fff; background: var(--accent); }
+
+#autoComplete:hover {
+  border-color: var(--border-strong) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+#autoComplete:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 0 0 3px rgba(200, 50, 58, 0.10) !important;
+}
+
+.search-icon {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 0.9rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* --- Autocomplete results dropdown ---------------------------------
+   Positioned absolute so it overlays the card instead of pushing layout
+   (that push was also what threw the search icon out of alignment).
+   Overrides target the library's real class names: .autoComplete_result,
+   .autoComplete_highlighted, .autoComplete_selected.
+   --------------------------------------------------------------------- */
+#movie_list,
+.autoComplete_list,
+ul[id^="autoComplete_list"] {
+  color-scheme: dark;
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  list-style: none;
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  z-index: 40 !important;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.autoComplete_result {
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  max-width: none !important;
+  border: none !important;
+  border-radius: var(--r-sm) !important;
+  list-style: none;
+  text-align: left;
+  font-family: var(--font-body) !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  color: #d0d0d5 !important;
+  background-color: transparent !important;
+  transition: background-color 0.1s ease;
+}
+.autoComplete_result:hover,
+.autoComplete_result:focus,
+.autoComplete_selected {
+  cursor: pointer;
+  outline: 0;
+  background-color: var(--surface-2) !important;
+  border: none !important;
+  color: var(--text-1) !important;
+}
+.autoComplete_highlighted {
+  color: #ff6973 !important;
+  font-weight: 700 !important;
+  opacity: 1;
+}
+.no_result { color: var(--text-3) !important; padding: 10px 14px; font-size: 0.9rem; }
+
+.btn-block { width: 100%; max-width: 160px; text-align: center; margin: 20px auto 0 auto; }
+
+.movie-button, .btn-primary {
+  height: 42px !important;
+  border-radius: var(--r-md) !important;
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border: none !important;
+  font-family: var(--font-body);
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0;
+  padding: 0 28px !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.movie-button:disabled {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-3) !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+.movie-button:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+  transform: translateY(-1px);
+}
+.movie-button:active:not(:disabled) { transform: translateY(0); }
+
+.fail {
+  display: none;
+  color: var(--text-1);
+  background: var(--negative-soft);
+  border: 1px solid rgba(224, 149, 79, 0.35);
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+
+/* =========================================================
+   4. LOADER
+   ========================================================= */
+#loader {
+  display: none;
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  background: rgba(11, 11, 13, 0.85);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+}
+#loader::after {
+  content: "";
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================================================
+   5. GLASS PANELS (GENERIC)
+   ========================================================= */
+#details, .movie-content > div, .modal-content {
+  background: var(--panel) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: 24px;
+}
+
+/* =========================================================
+   6. CARDS — consistent poster geometry + capped titles
+   ========================================================= */
+.card, .castcard {
+  background: var(--surface-1) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-md) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.card:hover, .castcard:hover {
+  cursor: pointer;
+  transform: translateY(-4px);
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow-md);
+}
+
+/* Every poster gets the same 2:3 frame, cropped consistently */
+.card-img-top, .cast-img, .movie-poster-img.poster-thumb {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-2);
+}
+
+.poster, .movie-poster-img {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--border);
+}
+
+.cast-img { border-radius: var(--r-md) var(--r-md) 0 0; filter: none; transition: filter 0.2s ease; }
+.cast-img:hover { filter: brightness(0.7); }
+
+.fig {
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.fig:hover { opacity: 1; }
+.imghvr { position: relative; }
+
+.card-body { padding: 12px !important; }
+
+/* =========================================================
+   7. MOVIE DETAILS HERO
+   ========================================================= */
+.movie-details-hero {
+  background: var(--panel) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.movie-main-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.25rem;
+  letter-spacing: -0.01em;
+  color: var(--text-1) !important;
+  text-shadow: none;
+}
+
+.movie-overview { color: var(--text-2) !important; font-size: 1rem; line-height: 1.7; max-width: 62ch; }
+
+.badge-container { gap: 8px !important; }
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  background: var(--surface-1);
+}
+.bg-rating {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  color: #f0a3a8 !important;
+}
+.bg-info-pill { background: var(--surface-1) !important; color: var(--text-2) !important; }
+
+/* =========================================================
+   8. CAST GRID + CAST MODALS
+   ========================================================= */
+.cast-card { text-align: center; }
+.cast-name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-1) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cast-character {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-3) !important;
+  margin-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-modal { background: var(--panel) !important; border: 1px solid var(--border) !important; border-radius: var(--r-lg) !important; }
+.custom-modal .modal-header { border-bottom: 1px solid var(--border); }
+.custom-modal .modal-title { font-family: var(--font-display); font-weight: 700; color: var(--text-1); }
+.custom-modal .modal-body p { color: var(--text-2); }
+.custom-modal .modal-body strong { color: var(--text-1); font-family: var(--font-body); }
+.profile-pic { border-radius: var(--r-md); border: 1px solid var(--border); }
+.bio-text { line-height: 1.7; font-size: 0.9rem; max-height: 260px; overflow-y: auto; color: var(--text-2); }
+
+/* =========================================================
+   9. REVIEWS
+   ========================================================= */
+.review-list { display: flex; flex-direction: column; gap: 8px; }
+
+.review-card {
+  background: var(--surface-1) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-md) !important;
+  transition: border-color 0.15s ease;
+}
+.review-card:hover { border-color: var(--border-strong) !important; }
+
+.review-text { color: var(--text-2); font-size: 0.92rem; line-height: 1.6; max-width: 75ch; }
+
+.sentiment-tag {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sentiment-pos { background: var(--positive-soft); color: var(--positive); border: 1px solid rgba(76, 175, 125, 0.3); }
+.sentiment-neg { background: var(--negative-soft); color: var(--negative); border: 1px solid rgba(224, 149, 79, 0.3); }
+
+/* =========================================================
+   10. RECOMMENDED / MATCH CARDS
+   ========================================================= */
+.movie-recommend-card { cursor: pointer; }
+
+.poster-wrapper { position: relative; overflow: hidden; }
+.poster-wrapper img { transition: transform 0.3s ease; }
+.movie-recommend-card:hover .poster-wrapper img { transform: scale(1.04); }
+
+.card-rating-badge, .card-year-badge {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  top: 8px;
+}
+.card-rating-badge {
+  left: 8px;
+  background: rgba(11, 11, 13, 0.78);
+  color: #f0a3a8;
+  border: 1px solid var(--accent-border);
+  backdrop-filter: blur(6px);
+}
+.card-year-badge {
+  right: 8px;
+  background: rgba(11, 11, 13, 0.78);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+}
+
+.recommend-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-1) !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  min-height: 2.7em;
+}
+
+/* =========================================================
+   11. TABLES & GENERIC MODALS
+   ========================================================= */
+.table { color: var(--text-1) !important; margin-bottom: 0; }
+.table td { border-color: var(--border) !important; background: rgba(0, 0, 0, 0.25); }
+
+.modal-body { background: var(--bg); color: var(--text-1); }
+.modal-header { border-bottom: 1px solid var(--border); }
+.modal-footer { border-top: 1px solid var(--border); }
+.modal-title { font-family: var(--font-display); font-weight: 700; color: var(--text-1); }
+.modal-btn, .btn-secondary {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-1) !important;
+  border-radius: var(--r-md) !important;
+  font-weight: 600 !important;
+}
+.modal-btn:hover, .btn-secondary:hover { background: var(--surface-2) !important; border-color: var(--accent) !important; }
+
+/* =========================================================
+   12. FOOTER
+   ========================================================= */
+.footer {
+  color: var(--text-3);
+  background: rgba(11, 11, 13, 0.9) !important;
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  padding: 12px 0;
+  z-index: 10;
+  font-size: 0.78rem;
+}
+.social-icons, .footer .social, .footer i { display: none !important; }
+
+.fa-arrow-up {
+  font-size: 1rem;
+  color: #fff;
+  background: var(--accent);
+  padding: 10px;
+  border-radius: 50%;
+  float: right;
+  bottom: 20px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease;
+}
+.fa-arrow-up:hover { cursor: pointer; background: var(--accent-hover); }
+
+/* =========================================================
+   13. RESPONSIVE
+   ========================================================= */
+@media only screen and (max-width: 650px) {
+  h1, .app-title { font-size: 1.75rem; }
+  .movie-main-title { font-size: 1.7rem; }
+  .search-card-glass { padding: 22px 18px; }
+  #mcontent { display: block; }
+  .poster-lg { display: none; }
+  #details { margin-left: 0; margin-top: 20px; }
+}
+@media only screen and (max-width: 991px) {
+  .modal-body { display: block; }
+  .profile-pic { margin: 0 auto 20px auto; display: block; width: 160px !important; height: 220px !important; }
+}
+@media only screen and (min-width: 992px) { .modal-body { display: flex; } }
+@media only screen and (min-width: 651px) {
+  .poster-sm { display: none; }
+  #mcontent { display: flex; flex-wrap: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+
+/* =========================================================
+   14. FINAL UI OVERRIDES
+   Applied last so legacy theme styles cannot reintroduce
+   glow, low-contrast text, white dropdowns, or broken icons.
+   ========================================================= */
+
+/* No decorative glow anywhere in the interface */
+.app-title,
+h1,
+.movie-button,
+.btn-primary,
+.movie-recommend-card,
+.card,
+.castcard,
+#details,
+.movie-content,
+.review-card,
+#movie_list {
+  text-shadow: none !important;
+}
+
+/* Professional title treatment — no neon effect */
+.app-title {
+  color: #f3f3f5 !important;
+  text-transform: none;
+}
+
+/* Search icon is a CSS/icon-font element, never an image background */
+#autoComplete_wrapper::after {
+  content: "\f002";
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "Font Awesome 5 Free", "Font Awesome 6 Free", FontAwesome, sans-serif;
+  font-weight: 900;
+  color: #8f8f98;
+  font-size: 0.88rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Ensure the input has enough room for the icon */
+#autoComplete {
+  padding-right: 46px !important;
+}
+
+/* Autocomplete text must remain clearly readable */
+#movie_list,
+#movie_list *,
+.autoComplete_list,
+.autoComplete_list * {
+  text-shadow: none !important;
+}
+
+.autoComplete_result {
+  color: #d7d7dc !important;
+}
+
+.autoComplete_result .autoComplete_highlighted,
+.autoComplete_highlighted {
+  color: #ff6872 !important;
+}
+
+/* Do not allow a generic list rule to turn suggestions white */
+#movie_list li,
+#movie_list a,
+#movie_list span {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+#movie_list li:hover,
+#movie_list li.autoComplete_selected,
+#movie_list a:hover {
+  background: rgba(255,255,255,.065) !important;
+}
+
+/* Rating badges: compact and professional */
+.card-rating-badge {
+  min-width: 42px;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+/* Keep movie numbers visually secondary instead of oversized */
+.card-year-badge {
+  font-size: 0.68rem;
+}
+
+/* Remove excessive visual effects from dynamic backdrop */
+#dynamic-backdrop {
+  filter: blur(55px) brightness(0.18) saturate(0.8) !important;
+  opacity: 0.75;
+}
+
+/* Better focus visibility for keyboard users */
+.movie-button:focus-visible,
+.btn-primary:focus-visible,
+#autoComplete:focus-visible,
+.autoComplete_result:focus-visible {
+  outline: 2px solid rgba(255,255,255,.75) !important;
+  outline-offset: 3px;
+}
+
+/* Keep the UI clean on narrow screens */
+@media (max-width: 650px) {
+  .main-wrapper {
+    padding: 24px 14px 100px;
+  }
+
+  .search-card-glass {
+    padding: 20px 16px;
+    border-radius: 16px !important;
+  }
+
+  #autoComplete,
+  .movie {
+    height: 48px !important;
+  }
+
+  .btn-block {
+    max-width: 100%;
+  }
+}
+
